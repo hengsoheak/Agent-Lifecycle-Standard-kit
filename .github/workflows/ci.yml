@@ -44,9 +44,14 @@ jobs:
       # G2 — static analysis
       - name: Vet
         run: go vet ./...
-        # TODO(kit): add golangci-lint here, pinned to an exact version.
         # TypeScript: npx eslint . && npx tsc --noEmit
         # Python:     ruff check . && mypy .
+
+      # G2 — deeper static analysis, pinned like every other tool
+      - name: golangci-lint
+        run: |
+          go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.12.2
+          golangci-lint run ./...
 
       # G3 — build
       - name: Build
@@ -76,8 +81,7 @@ jobs:
         # TypeScript / Python: osv-scanner, pinned
 
       # G8 — secret scan (same tool for every language)
-      # TODO(kit): pin this action to a commit SHA before first use (gate rule).
       - name: gitleaks
-        uses: gitleaks/gitleaks-action@v2
+        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

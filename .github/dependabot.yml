@@ -1,0 +1,25 @@
+# Dependency updates arrive as reviewable PRs, never silently.
+# The cooldown window implements the standard's dependency-cooldown rule:
+# a new release waits before being proposed, so a poisoned release is
+# usually caught upstream before it reaches us (supply-chain defence).
+version: 2
+updates:
+  - package-ecosystem: "gomod"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+      semver-major-days: 30
+    open-pull-requests-limit: 5
+    # TypeScript: package-ecosystem "npm"
+    # Python:     package-ecosystem "pip" (or "uv")
+
+  # Keeps the SHA-pinned actions in ci.yml current — Dependabot updates the
+  # pin and the version comment together.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7

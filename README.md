@@ -6,7 +6,7 @@ quality, security, and performance.
 
 Create a new project from this template:
 
-```
+```sh
 gh repo create <name> --template <owner>/Agent-Lifecycle-Standard-kit --public --clone
 ```
 
@@ -20,6 +20,10 @@ gh repo create <name> --template <owner>/Agent-Lifecycle-Standard-kit --public -
 | `.claude/settings.json` | Hook — `task check` runs when an agent finishes |
 | `.github/workflows/ci.yml` | Gates G1–G8, pinned versions |
 | `.github/PULL_REQUEST_TEMPLATE.md` | Gates run, threat IDs touched, docs updated |
+| `.github/dependabot.yml` | Dependency updates as PRs, with a cooldown window |
+| `.github/ISSUE_TEMPLATE/` | Structured issue forms; security reports routed to the private channel |
+| `.github/CODEOWNERS` | Review routing — no path merges unseen |
+| `CODE_OF_CONDUCT.md` | Contributor Covenant 2.1 |
 | `docs/scope.md` | Phases, exit criteria, security floor, resource ceilings |
 | `docs/decisions.md` | D-registry with "reverses if" |
 | `docs/threat-model.md` | T-registry |
@@ -35,7 +39,22 @@ gh repo create <name> --template <owner>/Agent-Lifecycle-Standard-kit --public -
 4. Write `docs/scope.md` before any code — one phase, real exit criteria.
 5. Add a `LICENSE` — the kit deliberately ships none; licence is a per-project
    decision, recorded in `docs/decisions.md`.
-6. Replace this README with the project's own.
+6. Set the enforcement contact in `CODE_OF_CONDUCT.md` and the repo path in
+   `.github/ISSUE_TEMPLATE/config.yml`.
+7. Enable the repository settings below — a template cannot carry them.
+8. Replace this README with the project's own.
+
+## Repository settings (not files)
+
+A template copies files; these live in **Settings** and must be enabled per
+project, or the corresponding file is a promise without enforcement:
+
+| Setting | Why |
+| --- | --- |
+| Private vulnerability reporting | SECURITY.md's reporting channel — without this, the Security tab has no "Report" button |
+| Secret scanning + push protection | Server-side backing for gate G8 |
+| Dependabot alerts + security updates | Backs `dependabot.yml` |
+| Branch ruleset on the default branch | Require a PR and the passing `gates` check before merge — turns A2 from process into enforcement |
 
 ## The lifecycle
 
