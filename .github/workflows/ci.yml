@@ -80,8 +80,13 @@ jobs:
           govulncheck ./...
         # TypeScript / Python: osv-scanner, pinned
 
-      # G8 — secret scan (same tool for every language)
+      # G8 — secret scan (same tool for every language). The gitleaks CLI is
+      # MIT-licensed; the marketplace action wrapper needs a paid licence for
+      # organization repos, so run the binary directly, pinned like every
+      # other scanner. --redact keeps any hit out of CI logs. Needs Go on the
+      # runner (present here via setup-go); non-Go projects can instead
+      # download the pinned release binary from github.com/gitleaks/gitleaks.
       - name: gitleaks
-        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          go install github.com/zricethezav/gitleaks/v8@v8.30.1
+          gitleaks git --redact --no-banner
