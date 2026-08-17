@@ -1,0 +1,83 @@
+# Gates G1–G8. Go is the default; TypeScript and Python equivalents noted inline.
+# Gate rules (from the standard): pin scanners and actions by exact version or
+# commit SHA — a tool that silently changes version is a supply-chain dependency
+# like any other. Run tests without caching. Keep workflow permissions read-only.
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # G8 scans full history
+
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      # G1 — format
+      - name: Format
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then
+            echo "These files need gofmt:"
+            echo "$unformatted"
+            exit 1
+          fi
+        # TypeScript: npx prettier --check .
+        # Python:     ruff format --check .
+
+      # G2 — static analysis
+      - name: Vet
+        run: go vet ./...
+        # TODO(kit): add golangci-lint here, pinned to an exact version.
+        # TypeScript: npx eslint . && npx tsc --noEmit
+        # Python:     ruff check . && mypy .
+
+      # G3 — build
+      - name: Build
+        run: go build ./...
+
+      # G4 — tests, no cache
+      - name: Test
+        run: go test -count=1 ./...
+
+      # G5 — concurrency safety (Go only; delete for other languages)
+      - name: Race detector
+        run: go test -count=1 -race ./...
+
+      # G6 — dependency hygiene
+      - name: Tidy module graph
+        run: |
+          go mod tidy
+          git diff --exit-code go.mod go.sum
+        # TypeScript: npm ci (fails on lockfile drift)
+        # Python:     uv lock --check
+
+      # G7 — vulnerability scan, pinned
+      - name: govulncheck
+        run: |
+          go install golang.org/x/vuln/cmd/govulncheck@v1.7.0
+          govulncheck ./...
+        # TypeScript / Python: osv-scanner, pinned
+
+      # G8 — secret scan (same tool for every language)
+      # TODO(kit): pin this action to a commit SHA before first use (gate rule).
+      - name: gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

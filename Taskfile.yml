@@ -1,0 +1,30 @@
+# A6 — one verb set in every repository: test, lint, check.
+# Runner: https://taskfile.dev — a single static binary, identical behaviour
+# on Windows, Linux, macOS, and CI.
+# Go is the default; TypeScript and Python variants are commented.
+version: '3'
+
+tasks:
+  test:
+    desc: Full test suite, no cache (G4)
+    cmds:
+      - go test -count=1 ./...
+      # TypeScript: npx vitest run
+      # Python:     pytest
+
+  lint:
+    desc: Format check and static analysis (G1, G2)
+    cmds:
+      - test -z "$(gofmt -l .)"
+      - go vet ./...
+      # TypeScript: npx prettier --check . ; npx eslint . ; npx tsc --noEmit
+      # Python:     ruff format --check . ; ruff check . ; mypy .
+
+  build:
+    desc: Build everything (G3)
+    cmds:
+      - go build ./...
+
+  check:
+    desc: Everything CI runs — run before every PR
+    deps: [lint, build, test]
